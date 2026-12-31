@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcard Quiz App</title>
+<style>
+  body { font-family: Arial; background: #f2f4f8; max-width: 360px; margin: 0 auto; padding: 20px; text-align: center; }
+  .card { background: white; padding: 30px; border-radius: 12px; min-height: 100px; font-size: 20px; }
+  button { background: #4a6cf7; color: white; border: none; padding: 10px 14px; margin: 6px 3px; border-radius: 8px; }
+  input { width: 90%; padding: 10px; margin: 5px 0; }
+</style>
+</head>
+<body>
+  <h2>Flashcards</h2>
+  <div class="card">
+    <div id="q"></div>
+    <p id="a"></p>
+  </div>
+  <button onclick="move(-1)">Previous</button>
+  <button onclick="show()">Show Answer</button>
+  <button onclick="move(1)">Next</button>
+  <input id="newQ" placeholder="Question">
+  <input id="newA" placeholder="Answer">
+  <button onclick="add()">Add</button>
+  <button onclick="edit()">Edit</button>
+  <button onclick="del()">Delete</button>
+<script>
+  let cards = [
+    { q: "What does HTML stand for?", a: "HyperText Markup Language" },
+    { q: "What is 5 x 6?", a: "30" },
+    { q: "Capital of Tamil Nadu?", a: "Chennai" }
+  ];
+  try { cards = JSON.parse(localStorage.getItem("cards")) || cards; } catch (e) {}
+  let i = 0;
+  const el = id => document.getElementById(id);
+
+  function render() {
+    el("q").textContent = cards.length ? cards[i].q : "No cards. Add one.";
+    el("a").textContent = "";
+  }
+  function save() {
+    try { localStorage.setItem("cards", JSON.stringify(cards)); } catch (e) {}
+    el("newQ").value = "";
+    el("newA").value = "";
+    render();
+  }
+  function show() { if (cards.length) el("a").textContent = cards[i].a; }
+  function move(step) {
+    if (!cards.length) return;
+    i = (i + step + cards.length) % cards.length;
+    render();
+  }
+  function typed() {
+    const q = el("newQ").value.trim(), a = el("newA").value.trim();
+    return q && a ? { q, a } : null;
+  }
+  function add() {
+    const c = typed();
+    if (c) { cards.push(c); i = cards.length - 1; save(); }
+  }
+  function edit() {
+    const c = typed();
+    if (c && cards.length) { cards[i] = c; save(); }
+  }
+  function del() {
+    if (!cards.length) return;
+    cards.splice(i, 1);
+    i = 0;
+    save();
+  }
+  render();
+</script>
+</body>
+</html>
